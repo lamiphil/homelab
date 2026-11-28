@@ -9,64 +9,104 @@ data:
   praxis-habits.json: |
     {
       "annotations": {
-        "list": []
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          }
+        ]
       },
       "description": "Suivi des habitudes et des mesures Praxis pour un mois complet, lu en lecture seule dans la base SQLite. Les variables « Année » et « Mois » fixent la plage; une valeur vide (ou « — actuel —  ») retombe sur l'année/mois courant via SQL. Les panneaux chronologiques utilisent le type « trend » avec un axe X numérique (jour du mois) indépendant de la plage de temps du tableau; le sélecteur de temps est masqué. Un jour non enregistré est un trou et coupe les séries. Pour le mois en cours, les jours futurs sont exclus.",
-      "editable": false,
+      "editable": true,
+      "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
       "links": [],
-      "tags": [
-        "praxis"
-      ],
       "panels": [
         {
-          "id": 1,
-          "type": "trend",
-          "title": "Habitudes faites, note de la journée et sommeil",
-          "description": "% des habitudes actives faites chaque jour enregistré (axe gauche), note de la journée de 1 à 13 (axe droit) et heures de sommeil (série bleue, axe caché; la valeur apparaît dans l'infobulle). L'axe des X est le jour du mois sélectionné (1 à 31). Un jour non enregistré laisse un trou.",
+          "collapsed": false,
           "gridPos": {
-            "x": 0,
-            "y": 0,
+            "h": 1,
             "w": 24,
-            "h": 9
+            "x": 0,
+            "y": 0
           },
+          "id": 8,
+          "panels": [],
+          "title": "Habitudes",
+          "type": "row"
+        },
+        {
           "datasource": {
             "type": "frser-sqlite-datasource",
             "uid": "praxis-sqlite"
           },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "frser-sqlite-datasource",
-                "uid": "praxis-sqlite"
-              },
-              "queryType": "table",
-              "rawQueryText": "SELECT CAST(strftime('%d', d.date) AS INTEGER) AS jour,\n  ROUND(100.0 * AVG(v.done)) AS \"Habitudes faites\",\n  d.rating AS \"Note de la journée\",\n  (SELECT mv.value FROM measurement_values mv\n    JOIN measurements m ON m.id = mv.measurement_id\n    WHERE m.key = 'sommeil' AND mv.day_date = d.date) AS \"Sommeil (h)\"\nFROM days d\nLEFT JOIN habit_values v ON v.day_date = d.date\nWHERE d.date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01')\n  AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\nGROUP BY d.date\nORDER BY d.date",
-              "queryText": "SELECT CAST(strftime('%d', d.date) AS INTEGER) AS jour,\n  ROUND(100.0 * AVG(v.done)) AS \"Habitudes faites\",\n  d.rating AS \"Note de la journée\",\n  (SELECT mv.value FROM measurement_values mv\n    JOIN measurements m ON m.id = mv.measurement_id\n    WHERE m.key = 'sommeil' AND mv.day_date = d.date) AS \"Sommeil (h)\"\nFROM days d\nLEFT JOIN habit_values v ON v.day_date = d.date\nWHERE d.date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01')\n  AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\nGROUP BY d.date\nORDER BY d.date",
-              "timeColumns": []
-            }
-          ],
+          "description": "% des habitudes actives faites chaque jour enregistré (axe gauche), note de la journée de 1 à 13 (axe droit) et heures de sommeil (série bleue, axe caché; la valeur apparaît dans l'infobulle). L'axe des X est le jour du mois sélectionné (1 à 31). Un jour non enregistré laisse un trou.",
           "fieldConfig": {
             "defaults": {
-              "unit": "percent",
-              "min": 0,
-              "max": 100,
-              "decimals": 0,
               "color": {
-                "mode": "fixed",
-                "fixedColor": "green"
+                "fixedColor": "green",
+                "mode": "fixed"
               },
               "custom": {
-                "drawStyle": "line",
-                "lineWidth": 2,
-                "fillOpacity": 10,
-                "showPoints": "always",
-                "pointSize": 6,
-                "spanNulls": false,
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
                 "axisLabel": "% habitudes",
-                "axisPlacement": "left"
-              }
+                "axisPlacement": "left",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "pointSize": 6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "always",
+                "showValues": false,
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "decimals": 0,
+              "mappings": [],
+              "max": 100,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": 0
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "percent"
             },
             "overrides": [
               {
@@ -118,8 +158,8 @@ data:
                   {
                     "id": "color",
                     "value": {
-                      "mode": "fixed",
-                      "fixedColor": "orange"
+                      "fixedColor": "orange",
+                      "mode": "fixed"
                     }
                   },
                   {
@@ -137,11 +177,11 @@ data:
                   {
                     "id": "custom.lineStyle",
                     "value": {
-                      "fill": "dash",
                       "dash": [
                         6,
                         4
-                      ]
+                      ],
+                      "fill": "dash"
                     }
                   }
                 ]
@@ -171,8 +211,8 @@ data:
                   {
                     "id": "color",
                     "value": {
-                      "mode": "fixed",
-                      "fixedColor": "blue"
+                      "fixedColor": "blue",
+                      "mode": "fixed"
                     }
                   },
                   {
@@ -187,54 +227,208 @@ data:
               }
             ]
           },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 1
+          },
+          "id": 1,
           "options": {
-            "xField": "jour",
             "legend": {
+              "calcs": [],
               "displayMode": "list",
               "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
+              "hideZeros": false,
               "mode": "multi",
               "sort": "none"
-            }
-          }
-        },
-        {
-          "id": 2,
-          "type": "table",
-          "title": "Séries en cours",
-          "description": "Jours consécutifs où l'habitude est faite, à partir d'aujourd'hui si la journée est enregistrée, sinon d'hier. Un jour non enregistré coupe la série. Seules les habitudes actives aujourd'hui sont listées. Ce panneau ignore les variables Année et Mois: il reflète toujours l'état d'aujourd'hui.",
-          "gridPos": {
-            "x": 0,
-            "y": 9,
-            "w": 6,
-            "h": 15
+            },
+            "xField": "jour"
           },
-          "datasource": {
-            "type": "frser-sqlite-datasource",
-            "uid": "praxis-sqlite"
-          },
+          "pluginVersion": "12.2.1",
           "targets": [
             {
-              "refId": "A",
               "datasource": {
                 "type": "frser-sqlite-datasource",
                 "uid": "praxis-sqlite"
               },
+              "queryText": "SELECT CAST(strftime('%d', d.date) AS INTEGER) AS jour,\n  ROUND(100.0 * AVG(v.done)) AS \"Habitudes faites\",\n  d.rating AS \"Note de la journée\",\n  (SELECT mv.value FROM measurement_values mv\n    JOIN measurements m ON m.id = mv.measurement_id\n    WHERE m.key = 'sommeil' AND mv.day_date = d.date) AS \"Sommeil (h)\"\nFROM days d\nLEFT JOIN habit_values v ON v.day_date = d.date\nWHERE d.date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01')\n  AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\nGROUP BY d.date\nORDER BY d.date",
               "queryType": "table",
-              "rawQueryText": "WITH RECURSIVE\nanchor(d) AS (\n  SELECT CASE WHEN EXISTS (SELECT 1 FROM days WHERE date = date('now', 'localtime'))\n    THEN date('now', 'localtime') ELSE date('now', 'localtime', '-1 day') END\n),\nwalk(habit_id, d, n) AS (\n  SELECT h.id, a.d, 0\n  FROM habits h, anchor a\n  WHERE h.active_from <= a.d AND (h.active_until IS NULL OR h.active_until >= a.d)\n  UNION ALL\n  SELECT w.habit_id, date(w.d, '-1 day'), w.n + 1\n  FROM walk w\n  JOIN habit_values v ON v.habit_id = w.habit_id AND v.day_date = w.d AND v.done = 1\n)\nSELECT h.name AS \"Habitude\", MAX(w.n) AS \"Série (jours)\"\nFROM walk w\nJOIN habits h ON h.id = w.habit_id\nGROUP BY h.id\nORDER BY 2 DESC, h.position",
-              "queryText": "WITH RECURSIVE\nanchor(d) AS (\n  SELECT CASE WHEN EXISTS (SELECT 1 FROM days WHERE date = date('now', 'localtime'))\n    THEN date('now', 'localtime') ELSE date('now', 'localtime', '-1 day') END\n),\nwalk(habit_id, d, n) AS (\n  SELECT h.id, a.d, 0\n  FROM habits h, anchor a\n  WHERE h.active_from <= a.d AND (h.active_until IS NULL OR h.active_until >= a.d)\n  UNION ALL\n  SELECT w.habit_id, date(w.d, '-1 day'), w.n + 1\n  FROM walk w\n  JOIN habit_values v ON v.habit_id = w.habit_id AND v.day_date = w.d AND v.done = 1\n)\nSELECT h.name AS \"Habitude\", MAX(w.n) AS \"Série (jours)\"\nFROM walk w\nJOIN habits h ON h.id = w.habit_id\nGROUP BY h.id\nORDER BY 2 DESC, h.position",
+              "rawQueryText": "SELECT CAST(strftime('%d', d.date) AS INTEGER) AS jour,\n  ROUND(100.0 * AVG(v.done)) AS \"Habitudes faites\",\n  d.rating AS \"Note de la journée\",\n  (SELECT mv.value FROM measurement_values mv\n    JOIN measurements m ON m.id = mv.measurement_id\n    WHERE m.key = 'sommeil' AND mv.day_date = d.date) AS \"Sommeil (h)\"\nFROM days d\nLEFT JOIN habit_values v ON v.day_date = d.date\nWHERE d.date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01')\n  AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\nGROUP BY d.date\nORDER BY d.date",
+              "refId": "A",
               "timeColumns": []
             }
           ],
+          "title": "Habitudes faites, note de la journée et sommeil",
+          "type": "trend"
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "praxis-sqlite"
+          },
+          "description": "✓ fait, ✗ pas fait. Case vide: jour non enregistré, jour futur du mois en cours, ou habitude pas encore créée ou archivée ce jour-là. Les colonnes sont les jours (01–31) du mois sélectionné.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "center",
+                "cellOptions": {
+                  "mode": "basic",
+                  "type": "color-background"
+                },
+                "footer": {
+                  "reducers": []
+                },
+                "inspect": false,
+                "minWidth": 38
+              },
+              "mappings": [
+                {
+                  "options": {
+                    "0": {
+                      "color": "red",
+                      "index": 1,
+                      "text": "✗"
+                    },
+                    "1": {
+                      "color": "green",
+                      "index": 0,
+                      "text": "✓"
+                    }
+                  },
+                  "type": "value"
+                },
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "color": "transparent",
+                      "index": 2,
+                      "text": " "
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "transparent",
+                    "value": 0
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Habitude"
+                },
+                "properties": [
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 170
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "auto"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 18,
+            "w": 24,
+            "x": 0,
+            "y": 10
+          },
+          "id": 3,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
+          },
+          "pluginVersion": "12.2.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "frser-sqlite-datasource",
+                "uid": "praxis-sqlite"
+              },
+              "queryText": "WITH RECURSIVE cal(d) AS (\n  SELECT date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01')\n  UNION ALL\n  SELECT date(d, '+1 day') FROM cal\n  WHERE d < MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\n)\nSELECT h.name AS habitude, strftime('%d', c.d) AS jour, v.done AS fait\nFROM habits h\nCROSS JOIN cal c\nLEFT JOIN habit_values v ON v.habit_id = h.id AND v.day_date = c.d\nWHERE h.active_from <= MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\n  AND (h.active_until IS NULL OR h.active_until >= date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01'))\nORDER BY h.position, c.d",
+              "queryType": "table",
+              "rawQueryText": "WITH RECURSIVE cal(d) AS (\n  SELECT date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01')\n  UNION ALL\n  SELECT date(d, '+1 day') FROM cal\n  WHERE d < MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\n)\nSELECT h.name AS habitude, strftime('%d', c.d) AS jour, v.done AS fait\nFROM habits h\nCROSS JOIN cal c\nLEFT JOIN habit_values v ON v.habit_id = h.id AND v.day_date = c.d\nWHERE h.active_from <= MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\n  AND (h.active_until IS NULL OR h.active_until >= date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01'))\nORDER BY h.position, c.d",
+              "refId": "A",
+              "timeColumns": []
+            }
+          ],
+          "title": "Habitudes par jour",
+          "transformations": [
+            {
+              "id": "groupingToMatrix",
+              "options": {
+                "columnField": "jour",
+                "emptyValue": "null",
+                "rowField": "habitude",
+                "valueField": "fait"
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "renameByName": {
+                  "habitude\\jour": "Habitude"
+                }
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "praxis-sqlite"
+          },
+          "description": "Jours consécutifs où l'habitude est faite, à partir d'aujourd'hui si la journée est enregistrée, sinon d'hier. Un jour non enregistré coupe la série. Seules les habitudes actives aujourd'hui sont listées. Ce panneau ignore les variables Année et Mois: il reflète toujours l'état d'aujourd'hui.",
           "fieldConfig": {
             "defaults": {
               "custom": {
                 "align": "auto",
                 "cellOptions": {
                   "type": "auto"
-                }
+                },
+                "footer": {
+                  "reducers": []
+                },
+                "inspect": false
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": 0
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
               }
             },
             "overrides": [
@@ -265,7 +459,7 @@ data:
                       "steps": [
                         {
                           "color": "red",
-                          "value": null
+                          "value": 0
                         },
                         {
                           "color": "text",
@@ -282,527 +476,508 @@ data:
               }
             ]
           },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          }
-        },
-        {
-          "id": 3,
-          "type": "table",
-          "title": "Habitudes par jour",
-          "description": "✓ fait, ✗ pas fait. Case vide: jour non enregistré, jour futur du mois en cours, ou habitude pas encore créée ou archivée ce jour-là. Les colonnes sont les jours (01–31) du mois sélectionné.",
           "gridPos": {
-            "x": 6,
-            "y": 9,
-            "w": 18,
-            "h": 15
-          },
-          "datasource": {
-            "type": "frser-sqlite-datasource",
-            "uid": "praxis-sqlite"
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "frser-sqlite-datasource",
-                "uid": "praxis-sqlite"
-              },
-              "queryType": "table",
-              "rawQueryText": "WITH RECURSIVE cal(d) AS (\n  SELECT date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01')\n  UNION ALL\n  SELECT date(d, '+1 day') FROM cal\n  WHERE d < MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\n)\nSELECT h.name AS habitude, strftime('%d', c.d) AS jour, v.done AS fait\nFROM habits h\nCROSS JOIN cal c\nLEFT JOIN habit_values v ON v.habit_id = h.id AND v.day_date = c.d\nWHERE h.active_from <= MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\n  AND (h.active_until IS NULL OR h.active_until >= date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01'))\nORDER BY h.position, c.d",
-              "queryText": "WITH RECURSIVE cal(d) AS (\n  SELECT date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01')\n  UNION ALL\n  SELECT date(d, '+1 day') FROM cal\n  WHERE d < MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\n)\nSELECT h.name AS habitude, strftime('%d', c.d) AS jour, v.done AS fait\nFROM habits h\nCROSS JOIN cal c\nLEFT JOIN habit_values v ON v.habit_id = h.id AND v.day_date = c.d\nWHERE h.active_from <= MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))\n  AND (h.active_until IS NULL OR h.active_until >= date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01'))\nORDER BY h.position, c.d",
-              "timeColumns": []
-            }
-          ],
-          "transformations": [
-            {
-              "id": "groupingToMatrix",
-              "options": {
-                "columnField": "jour",
-                "rowField": "habitude",
-                "valueField": "fait",
-                "emptyValue": "null"
-              }
-            },
-            {
-              "id": "organize",
-              "options": {
-                "renameByName": {
-                  "habitude\\jour": "Habitude"
-                }
-              }
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "center",
-                "minWidth": 38,
-                "cellOptions": {
-                  "type": "color-background",
-                  "mode": "basic"
-                }
-              },
-              "mappings": [
-                {
-                  "type": "value",
-                  "options": {
-                    "0": {
-                      "text": "✗",
-                      "color": "red",
-                      "index": 1
-                    },
-                    "1": {
-                      "text": "✓",
-                      "color": "green",
-                      "index": 0
-                    }
-                  }
-                },
-                {
-                  "type": "special",
-                  "options": {
-                    "match": "null",
-                    "result": {
-                      "text": " ",
-                      "color": "transparent",
-                      "index": 2
-                    }
-                  }
-                }
-              ],
-              "color": {
-                "mode": "thresholds"
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "transparent",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Habitude"
-                },
-                "properties": [
-                  {
-                    "id": "custom.align",
-                    "value": "left"
-                  },
-                  {
-                    "id": "custom.width",
-                    "value": 170
-                  },
-                  {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "type": "auto"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          }
-        },
-        {
-          "id": 4,
-          "type": "stat",
-          "title": "Moyenne — ${measurement:text}${unit_suffix}",
-          "description": "Moyenne des jours enregistrés dans le mois sélectionné. Les jours sans valeur sont exclus.",
-          "gridPos": {
+            "h": 15,
+            "w": 6,
             "x": 0,
-            "y": 24,
-            "w": 8,
-            "h": 5
+            "y": 28
           },
-          "datasource": {
-            "type": "frser-sqlite-datasource",
-            "uid": "praxis-sqlite"
+          "id": 2,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
           },
+          "pluginVersion": "12.2.1",
           "targets": [
             {
-              "refId": "A",
               "datasource": {
                 "type": "frser-sqlite-datasource",
                 "uid": "praxis-sqlite"
               },
+              "queryText": "WITH RECURSIVE\nanchor(d) AS (\n  SELECT CASE WHEN EXISTS (SELECT 1 FROM days WHERE date = date('now', 'localtime'))\n    THEN date('now', 'localtime') ELSE date('now', 'localtime', '-1 day') END\n),\nwalk(habit_id, d, n) AS (\n  SELECT h.id, a.d, 0\n  FROM habits h, anchor a\n  WHERE h.active_from <= a.d AND (h.active_until IS NULL OR h.active_until >= a.d)\n  UNION ALL\n  SELECT w.habit_id, date(w.d, '-1 day'), w.n + 1\n  FROM walk w\n  JOIN habit_values v ON v.habit_id = w.habit_id AND v.day_date = w.d AND v.done = 1\n)\nSELECT h.name AS \"Habitude\", MAX(w.n) AS \"Série (jours)\"\nFROM walk w\nJOIN habits h ON h.id = w.habit_id\nGROUP BY h.id\nORDER BY 2 DESC, h.position",
               "queryType": "table",
-              "rawQueryText": "SELECT ROUND(AVG(v.value), 2) AS \"Moyenne\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))",
-              "queryText": "SELECT ROUND(AVG(v.value), 2) AS \"Moyenne\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))",
-              "timeColumns": []
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 2,
-              "color": {
-                "mode": "fixed",
-                "fixedColor": "text"
-              },
-              "noValue": "—"
-            },
-            "overrides": []
-          },
-          "options": {
-            "reduceOptions": {
-              "values": false,
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": ""
-            },
-            "orientation": "auto",
-            "textMode": "auto",
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "wideLayout": true
-          }
-        },
-        {
-          "id": 5,
-          "type": "stat",
-          "title": "Jours dans l’objectif — ${measurement:text}",
-          "description": "Part des jours enregistrés du mois sélectionné qui respectent l’objectif de la mesure. Vide si la mesure n’a pas d’objectif.",
-          "gridPos": {
-            "x": 8,
-            "y": 24,
-            "w": 8,
-            "h": 5
-          },
-          "datasource": {
-            "type": "frser-sqlite-datasource",
-            "uid": "praxis-sqlite"
-          },
-          "targets": [
-            {
+              "rawQueryText": "WITH RECURSIVE\nanchor(d) AS (\n  SELECT CASE WHEN EXISTS (SELECT 1 FROM days WHERE date = date('now', 'localtime'))\n    THEN date('now', 'localtime') ELSE date('now', 'localtime', '-1 day') END\n),\nwalk(habit_id, d, n) AS (\n  SELECT h.id, a.d, 0\n  FROM habits h, anchor a\n  WHERE h.active_from <= a.d AND (h.active_until IS NULL OR h.active_until >= a.d)\n  UNION ALL\n  SELECT w.habit_id, date(w.d, '-1 day'), w.n + 1\n  FROM walk w\n  JOIN habit_values v ON v.habit_id = w.habit_id AND v.day_date = w.d AND v.done = 1\n)\nSELECT h.name AS \"Habitude\", MAX(w.n) AS \"Série (jours)\"\nFROM walk w\nJOIN habits h ON h.id = w.habit_id\nGROUP BY h.id\nORDER BY 2 DESC, h.position",
               "refId": "A",
-              "datasource": {
-                "type": "frser-sqlite-datasource",
-                "uid": "praxis-sqlite"
-              },
-              "queryType": "table",
-              "rawQueryText": "SELECT ROUND(100.0 * SUM(CASE WHEN (m.target_min IS NULL OR v.value >= m.target_min) AND (m.target_max IS NULL OR v.value <= m.target_max) THEN 1 ELSE 0 END) / COUNT(*), 0) AS \"Dans l’objectif\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime')) AND (m.target_min IS NOT NULL OR m.target_max IS NOT NULL)",
-              "queryText": "SELECT ROUND(100.0 * SUM(CASE WHEN (m.target_min IS NULL OR v.value >= m.target_min) AND (m.target_max IS NULL OR v.value <= m.target_max) THEN 1 ELSE 0 END) / COUNT(*), 0) AS \"Dans l’objectif\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime')) AND (m.target_min IS NOT NULL OR m.target_max IS NOT NULL)",
               "timeColumns": []
             }
           ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "percent",
-              "decimals": 0,
-              "min": 0,
-              "max": 100,
-              "noValue": "Aucun objectif",
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "red",
-                    "value": null
-                  },
-                  {
-                    "color": "orange",
-                    "value": 50
-                  },
-                  {
-                    "color": "green",
-                    "value": 80
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "reduceOptions": {
-              "values": false,
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": ""
-            },
-            "orientation": "auto",
-            "textMode": "auto",
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "wideLayout": true
-          }
+          "title": "Séries en cours",
+          "type": "table"
         },
         {
-          "id": 6,
-          "type": "stat",
-          "title": "Jours enregistrés — ${measurement:text}",
-          "description": "Nombre de jours avec une valeur dans le mois sélectionné.",
+          "collapsed": true,
           "gridPos": {
-            "x": 16,
-            "y": 24,
-            "w": 8,
-            "h": 5
-          },
-          "datasource": {
-            "type": "frser-sqlite-datasource",
-            "uid": "praxis-sqlite"
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "frser-sqlite-datasource",
-                "uid": "praxis-sqlite"
-              },
-              "queryType": "table",
-              "rawQueryText": "SELECT COUNT(*) AS \"Jours\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))",
-              "queryText": "SELECT COUNT(*) AS \"Jours\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))",
-              "timeColumns": []
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "color": {
-                "mode": "fixed",
-                "fixedColor": "text"
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "reduceOptions": {
-              "values": false,
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": ""
-            },
-            "orientation": "auto",
-            "textMode": "auto",
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "wideLayout": true
-          }
-        },
-        {
-          "id": 7,
-          "type": "trend",
-          "title": "${measurement:text}${unit_suffix}",
-          "description": "Valeur par jour pour le mois sélectionné. L'axe des X est le jour du mois (1 à 31). Les lignes pointillées sont les bornes d’objectif définies dans Praxis.",
-          "gridPos": {
-            "x": 0,
-            "y": 29,
+            "h": 1,
             "w": 24,
-            "h": 9
+            "x": 0,
+            "y": 43
           },
-          "datasource": {
-            "type": "frser-sqlite-datasource",
-            "uid": "praxis-sqlite"
-          },
-          "targets": [
+          "id": 9,
+          "panels": [
             {
-              "refId": "A",
               "datasource": {
                 "type": "frser-sqlite-datasource",
                 "uid": "praxis-sqlite"
               },
-              "queryType": "table",
-              "rawQueryText": "SELECT CAST(strftime('%d', v.day_date) AS INTEGER) AS jour, v.value AS \"Valeur\", m.target_min AS \"Objectif min\", m.target_max AS \"Objectif max\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime')) ORDER BY v.day_date",
-              "queryText": "SELECT CAST(strftime('%d', v.day_date) AS INTEGER) AS jour, v.value AS \"Valeur\", m.target_min AS \"Objectif min\", m.target_max AS \"Objectif max\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime')) ORDER BY v.day_date",
-              "timeColumns": []
+              "description": "Moyenne des jours enregistrés dans le mois sélectionné. Les jours sans valeur sont exclus.",
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "fixedColor": "text",
+                    "mode": "fixed"
+                  },
+                  "decimals": 2,
+                  "mappings": [],
+                  "noValue": "—",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": []
+              },
+              "gridPos": {
+                "h": 5,
+                "w": 8,
+                "x": 0,
+                "y": 44
+              },
+              "id": 4,
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "pluginVersion": "12.2.1",
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "frser-sqlite-datasource",
+                    "uid": "praxis-sqlite"
+                  },
+                  "queryText": "SELECT ROUND(AVG(v.value), 2) AS \"Moyenne\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))",
+                  "queryType": "table",
+                  "rawQueryText": "SELECT ROUND(AVG(v.value), 2) AS \"Moyenne\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))",
+                  "refId": "A",
+                  "timeColumns": []
+                }
+              ],
+              "title": "Moyenne — ${measurement:text}${unit_suffix}",
+              "type": "stat"
+            },
+            {
+              "datasource": {
+                "type": "frser-sqlite-datasource",
+                "uid": "praxis-sqlite"
+              },
+              "description": "Part des jours enregistrés du mois sélectionné qui respectent l’objectif de la mesure. Vide si la mesure n’a pas d’objectif.",
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 0,
+                  "mappings": [],
+                  "max": 100,
+                  "min": 0,
+                  "noValue": "Aucun objectif",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "red",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 50
+                      },
+                      {
+                        "color": "green",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "percent"
+                },
+                "overrides": []
+              },
+              "gridPos": {
+                "h": 5,
+                "w": 8,
+                "x": 8,
+                "y": 44
+              },
+              "id": 5,
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "pluginVersion": "12.2.1",
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "frser-sqlite-datasource",
+                    "uid": "praxis-sqlite"
+                  },
+                  "queryText": "SELECT ROUND(100.0 * SUM(CASE WHEN (m.target_min IS NULL OR v.value >= m.target_min) AND (m.target_max IS NULL OR v.value <= m.target_max) THEN 1 ELSE 0 END) / COUNT(*), 0) AS \"Dans l’objectif\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime')) AND (m.target_min IS NOT NULL OR m.target_max IS NOT NULL)",
+                  "queryType": "table",
+                  "rawQueryText": "SELECT ROUND(100.0 * SUM(CASE WHEN (m.target_min IS NULL OR v.value >= m.target_min) AND (m.target_max IS NULL OR v.value <= m.target_max) THEN 1 ELSE 0 END) / COUNT(*), 0) AS \"Dans l’objectif\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime')) AND (m.target_min IS NOT NULL OR m.target_max IS NOT NULL)",
+                  "refId": "A",
+                  "timeColumns": []
+                }
+              ],
+              "title": "Jours dans l’objectif — ${measurement:text}",
+              "type": "stat"
+            },
+            {
+              "datasource": {
+                "type": "frser-sqlite-datasource",
+                "uid": "praxis-sqlite"
+              },
+              "description": "Nombre de jours avec une valeur dans le mois sélectionné.",
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "fixedColor": "text",
+                    "mode": "fixed"
+                  },
+                  "decimals": 0,
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": []
+              },
+              "gridPos": {
+                "h": 5,
+                "w": 8,
+                "x": 16,
+                "y": 44
+              },
+              "id": 6,
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "pluginVersion": "12.2.1",
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "frser-sqlite-datasource",
+                    "uid": "praxis-sqlite"
+                  },
+                  "queryText": "SELECT COUNT(*) AS \"Jours\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))",
+                  "queryType": "table",
+                  "rawQueryText": "SELECT COUNT(*) AS \"Jours\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime'))",
+                  "refId": "A",
+                  "timeColumns": []
+                }
+              ],
+              "title": "Jours enregistrés — ${measurement:text}",
+              "type": "stat"
+            },
+            {
+              "datasource": {
+                "type": "frser-sqlite-datasource",
+                "uid": "praxis-sqlite"
+              },
+              "description": "Valeur par jour pour le mois sélectionné. L'axe des X est le jour du mois (1 à 31). Les lignes pointillées sont les bornes d’objectif définies dans Praxis.",
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "fixedColor": "green",
+                    "mode": "fixed"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "pointSize": 6,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "always",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "decimals": 2,
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "jour"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.axisLabel",
+                        "value": "Jour du mois"
+                      },
+                      {
+                        "id": "unit",
+                        "value": "short"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "min",
+                        "value": 1
+                      },
+                      {
+                        "id": "max",
+                        "value": 31
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
+                      "options": "Objectif.*"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "text",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "custom.lineStyle",
+                        "value": {
+                          "dash": [
+                            10,
+                            10
+                          ],
+                          "fill": "dash"
+                        }
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.showPoints",
+                        "value": "never"
+                      },
+                      {
+                        "id": "custom.lineWidth",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.spanNulls",
+                        "value": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              "gridPos": {
+                "h": 9,
+                "w": 24,
+                "x": 0,
+                "y": 49
+              },
+              "id": 7,
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                },
+                "xField": "jour"
+              },
+              "pluginVersion": "12.2.1",
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "frser-sqlite-datasource",
+                    "uid": "praxis-sqlite"
+                  },
+                  "queryText": "SELECT CAST(strftime('%d', v.day_date) AS INTEGER) AS jour, v.value AS \"Valeur\", m.target_min AS \"Objectif min\", m.target_max AS \"Objectif max\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime')) ORDER BY v.day_date",
+                  "queryType": "table",
+                  "rawQueryText": "SELECT CAST(strftime('%d', v.day_date) AS INTEGER) AS jour, v.value AS \"Valeur\", m.target_min AS \"Objectif min\", m.target_max AS \"Objectif max\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01') AND MIN(date(COALESCE(NULLIF('${annee}',''), strftime('%Y', 'now', 'localtime')) || '-' || COALESCE(NULLIF('${mois}',''), strftime('%m', 'now', 'localtime')) || '-01', '+1 month', '-1 day'), date('now', 'localtime')) ORDER BY v.day_date",
+                  "refId": "A",
+                  "timeColumns": []
+                }
+              ],
+              "title": "${measurement:text}${unit_suffix}",
+              "type": "trend"
             }
           ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 2,
-              "color": {
-                "mode": "fixed",
-                "fixedColor": "green"
-              },
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 2,
-                "fillOpacity": 10,
-                "showPoints": "always",
-                "pointSize": 6,
-                "spanNulls": false
-              }
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "jour"
-                },
-                "properties": [
-                  {
-                    "id": "custom.axisLabel",
-                    "value": "Jour du mois"
-                  },
-                  {
-                    "id": "unit",
-                    "value": "short"
-                  },
-                  {
-                    "id": "decimals",
-                    "value": 0
-                  },
-                  {
-                    "id": "min",
-                    "value": 1
-                  },
-                  {
-                    "id": "max",
-                    "value": 31
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "Objectif.*"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "text"
-                    }
-                  },
-                  {
-                    "id": "custom.lineStyle",
-                    "value": {
-                      "fill": "dash",
-                      "dash": [
-                        10,
-                        10
-                      ]
-                    }
-                  },
-                  {
-                    "id": "custom.fillOpacity",
-                    "value": 0
-                  },
-                  {
-                    "id": "custom.showPoints",
-                    "value": "never"
-                  },
-                  {
-                    "id": "custom.lineWidth",
-                    "value": 1
-                  },
-                  {
-                    "id": "custom.spanNulls",
-                    "value": true
-                  }
-                ]
-              }
-            ]
-          },
-          "options": {
-            "xField": "jour",
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          }
+          "title": "Mesures",
+          "type": "row"
         }
       ],
+      "preload": false,
       "refresh": "",
-      "schemaVersion": 39,
+      "schemaVersion": 42,
+      "tags": [
+        "praxis"
+      ],
       "templating": {
         "list": [
           {
-            "name": "annee",
-            "label": "Année",
-            "type": "query",
+            "current": {},
             "datasource": {
               "type": "frser-sqlite-datasource",
               "uid": "praxis-sqlite"
             },
-            "query": "SELECT strftime('%Y', date) AS __text, strftime('%Y', date) AS __value FROM days UNION SELECT strftime('%Y','now','localtime'), strftime('%Y','now','localtime') ORDER BY __value DESC",
             "definition": "Années Praxis",
-            "refresh": 1,
-            "multi": false,
             "includeAll": false,
-            "sort": 0,
-            "current": {},
-            "options": []
+            "label": "Année",
+            "name": "annee",
+            "options": [],
+            "query": "SELECT strftime('%Y', date) AS __text, strftime('%Y', date) AS __value FROM days UNION SELECT strftime('%Y','now','localtime'), strftime('%Y','now','localtime') ORDER BY __value DESC",
+            "refresh": 1,
+            "type": "query"
           },
           {
-            "name": "mois",
-            "label": "Mois",
-            "type": "query",
+            "current": {},
             "datasource": {
               "type": "frser-sqlite-datasource",
               "uid": "praxis-sqlite"
             },
-            "query": "SELECT __text, __value FROM (SELECT '01' AS __value, 'janvier' AS __text UNION ALL SELECT '02','février' UNION ALL SELECT '03','mars' UNION ALL SELECT '04','avril' UNION ALL SELECT '05','mai' UNION ALL SELECT '06','juin' UNION ALL SELECT '07','juillet' UNION ALL SELECT '08','août' UNION ALL SELECT '09','septembre' UNION ALL SELECT '10','octobre' UNION ALL SELECT '11','novembre' UNION ALL SELECT '12','décembre') ORDER BY CASE WHEN __value = strftime('%m','now','localtime') THEN 0 ELSE 1 END, __value",
             "definition": "Mois",
-            "refresh": 1,
-            "multi": false,
             "includeAll": false,
-            "sort": 0,
-            "current": {},
-            "options": []
+            "label": "Mois",
+            "name": "mois",
+            "options": [],
+            "query": "SELECT __text, __value FROM (SELECT '01' AS __value, 'janvier' AS __text UNION ALL SELECT '02','février' UNION ALL SELECT '03','mars' UNION ALL SELECT '04','avril' UNION ALL SELECT '05','mai' UNION ALL SELECT '06','juin' UNION ALL SELECT '07','juillet' UNION ALL SELECT '08','août' UNION ALL SELECT '09','septembre' UNION ALL SELECT '10','octobre' UNION ALL SELECT '11','novembre' UNION ALL SELECT '12','décembre') ORDER BY CASE WHEN __value = strftime('%m','now','localtime') THEN 0 ELSE 1 END, __value",
+            "refresh": 1,
+            "type": "query"
           },
           {
-            "name": "measurement",
-            "label": "Mesure",
-            "type": "query",
+            "current": {},
             "datasource": {
               "type": "frser-sqlite-datasource",
               "uid": "praxis-sqlite"
             },
-            "query": "SELECT CASE WHEN archived_at IS NULL THEN name ELSE name || ' (archivée)' END AS __text, key AS __value FROM measurements ORDER BY archived_at IS NOT NULL, position, id",
             "definition": "Mesures Praxis",
-            "refresh": 1,
-            "multi": false,
             "includeAll": false,
-            "sort": 0,
-            "current": {},
-            "options": []
+            "label": "Mesure",
+            "name": "measurement",
+            "options": [],
+            "query": "SELECT CASE WHEN archived_at IS NULL THEN name ELSE name || ' (archivée)' END AS __text, key AS __value FROM measurements ORDER BY archived_at IS NOT NULL, position, id",
+            "refresh": 1,
+            "type": "query"
           },
           {
-            "name": "unit_suffix",
-            "type": "query",
+            "current": {},
             "datasource": {
               "type": "frser-sqlite-datasource",
               "uid": "praxis-sqlite"
             },
             "hide": 2,
+            "includeAll": false,
+            "name": "unit_suffix",
+            "options": [],
             "query": "SELECT CASE WHEN unit <> '' THEN ' (' || unit || ')' ELSE ' ' END AS unit_suffix FROM measurements WHERE key = '${measurement}'",
             "refresh": 1,
-            "multi": false,
-            "includeAll": false,
-            "current": {},
-            "options": []
+            "type": "query"
           }
         ]
       },
@@ -816,5 +991,5 @@ data:
       "timezone": "America/Toronto",
       "title": "Praxis — Habitudes",
       "uid": "praxis-habits",
-      "version": 6
+      "version": 7
     }
