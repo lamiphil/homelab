@@ -5,6 +5,33 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-11-28 - Monitoring : filtre mensuel sur Praxis — Habitudes
+
+**2026-11-28 | 10:00**
+
+Ajouté des variables `Année` et `Mois` au tableau `Praxis — Habitudes` pour qu'il
+ouvre toujours sur le mois en cours sans toucher au sélecteur de temps.
+
+- Deux variables de requête sur la source SQLite, avec une entrée synthétique
+  `— Année actuelle —` / `— Mois actuel —` dont la valeur est
+  résolue à l'ouverture via `strftime('%Y'|'%m','now','localtime')`. Comme le
+  ConfigMap est reprovisionné à chaque chargement et que `current` est vide,
+  Grafana sélectionne cette première ligne par défaut.
+- Toutes les requêtes mensualisées (panneaux 1, 3 à 7) utilisent
+  `date('$annee-$mois-01')` et `MIN(fin_du_mois, date('now','localtime'))`, ce
+  qui exclut les jours futurs du mois en cours.
+- Les panneaux chronologiques (1 et 7) projettent les dates réelles sur un
+  mois virtuel janvier 2000 pour que l'axe des X couvre toujours le mois
+  sélectionné indépendamment de la plage du tableau. Le sélecteur de temps est
+  masqué (`timepicker.hidden: true`) et l'unité du champ `time` est
+  `time:%d` pour n'afficher que le jour (01–31).
+- Le panneau `Séries en cours` ignore Année/Mois et utilise
+  `date('now','localtime')` pour rester ancré à aujourd'hui.
+- Validé : `kubectl kustomize clusters/homelab`, parse YAML+JSON, `git diff
+  --check`, et 22 exécutions live via `/api/ds/query` couvrant les variables
+  et les sept panneaux pour 2026-11 (mois en cours, données) et 2026-10 (mois
+  passé sans données).
+
 ## 2026-11-27 - Monitoring : sommeil au panneau Habitudes
 
 **2026-11-27 | 12:00**

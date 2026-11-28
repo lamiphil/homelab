@@ -11,7 +11,7 @@ data:
       "annotations": {
         "list": []
       },
-      "description": "Suivi des habitudes et des mesures Praxis, lu en lecture seule dans la base SQLite. Un jour non enregistré est un trou et coupe les séries.",
+      "description": "Suivi des habitudes et des mesures Praxis pour un mois complet, lu en lecture seule dans la base SQLite. Les variables « Année » et « Mois » fixent la plage; le sélecteur de temps est masqué. Un jour non enregistré est un trou et coupe les séries. Pour le mois en cours, les jours futurs sont exclus.",
       "editable": false,
       "graphTooltip": 1,
       "links": [],
@@ -23,7 +23,7 @@ data:
           "id": 1,
           "type": "timeseries",
           "title": "Habitudes faites, note de la journée et sommeil",
-          "description": "% des habitudes actives faites chaque jour enregistré (axe gauche), note de la journée de 1 à 13 (axe droit) et heures de sommeil (série bleue, axe caché pour garder les deux échelles visibles lisibles ; la valeur apparaît dans l'infobulle). Un jour non enregistré laisse un trou.",
+          "description": "% des habitudes actives faites chaque jour enregistré (axe gauche), note de la journée de 1 à 13 (axe droit) et heures de sommeil (série bleue, axe caché pour garder les deux échelles visibles lisibles ; la valeur apparaît dans l'infobulle). L'axe des X est le jour du mois sélectionné (01 à 31). Un jour non enregistré laisse un trou.",
           "gridPos": {
             "x": 0,
             "y": 0,
@@ -42,9 +42,8 @@ data:
                 "uid": "praxis-sqlite"
               },
               "queryType": "table",
-              "rawQueryText": "SELECT d.date || 'T12:00:00Z' AS time,\n  ROUND(100.0 * AVG(v.done)) AS \"Habitudes faites\",\n  d.rating AS \"Note de la journée\",\n  (SELECT mv.value FROM measurement_values mv\n    JOIN measurements m ON m.id = mv.measurement_id\n    WHERE m.key = 'sommeil' AND mv.day_date = d.date) AS \"Sommeil (h)\"\nFROM days d\nLEFT JOIN habit_values v ON v.day_date = d.date\nWHERE d.date BETWEEN '${__from:date:YYYY-MM-DD}' AND '${__to:date:YYYY-MM-DD}'\nGROUP BY d.date\nORDER BY d.date",
-              "queryText": "SELECT d.date || 'T12:00:00Z' AS time,\n  ROUND(100.0 * AVG(v.done)) AS \"Habitudes faites\",\n  d.rating AS \"Note de la journée\",\n  (SELECT mv.value FROM measurement_values mv\n    JOIN measurements m ON m.id = mv.measurement_id\n    WHERE m.key = 'sommeil' AND mv.day_date = d.date) AS \"Sommeil (h)\"\nFROM days d\nLEFT JOIN habit_values v ON v.day_date = d.date\nWHERE d.date BETWEEN '${__from:date:YYYY-MM-DD}' AND '${__to:date:YYYY-MM-DD}'\nGROUP BY d.date\nORDER BY d.date",
-
+              "rawQueryText": "SELECT ('2000-01-' || substr(d.date, 9, 2) || 'T12:00:00Z') AS time,\n  ROUND(100.0 * AVG(v.done)) AS \"Habitudes faites\",\n  d.rating AS \"Note de la journée\",\n  (SELECT mv.value FROM measurement_values mv\n    JOIN measurements m ON m.id = mv.measurement_id\n    WHERE m.key = 'sommeil' AND mv.day_date = d.date) AS \"Sommeil (h)\"\nFROM days d\nLEFT JOIN habit_values v ON v.day_date = d.date\nWHERE d.date BETWEEN date('${annee}-${mois}-01')\n  AND MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime'))\nGROUP BY d.date\nORDER BY d.date",
+              "queryText": "SELECT ('2000-01-' || substr(d.date, 9, 2) || 'T12:00:00Z') AS time,\n  ROUND(100.0 * AVG(v.done)) AS \"Habitudes faites\",\n  d.rating AS \"Note de la journée\",\n  (SELECT mv.value FROM measurement_values mv\n    JOIN measurements m ON m.id = mv.measurement_id\n    WHERE m.key = 'sommeil' AND mv.day_date = d.date) AS \"Sommeil (h)\"\nFROM days d\nLEFT JOIN habit_values v ON v.day_date = d.date\nWHERE d.date BETWEEN date('${annee}-${mois}-01')\n  AND MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime'))\nGROUP BY d.date\nORDER BY d.date",
               "timeColumns": [
                 "time"
               ]
@@ -73,6 +72,18 @@ data:
               }
             },
             "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "time:%d"
+                  }
+                ]
+              },
               {
                 "matcher": {
                   "id": "byName",
@@ -179,7 +190,7 @@ data:
           "id": 2,
           "type": "table",
           "title": "Séries en cours",
-          "description": "Jours consécutifs où l'habitude est faite, à partir d'aujourd'hui si la journée est enregistrée, sinon d'hier. Un jour non enregistré coupe la série. Seules les habitudes actives aujourd'hui sont listées. Ce panneau ignore la plage de temps du tableau de bord.",
+          "description": "Jours consécutifs où l'habitude est faite, à partir d'aujourd'hui si la journée est enregistrée, sinon d'hier. Un jour non enregistré coupe la série. Seules les habitudes actives aujourd'hui sont listées. Ce panneau ignore les variables Année et Mois: il reflète toujours l'état d'aujourd'hui.",
           "gridPos": {
             "x": 0,
             "y": 9,
@@ -198,13 +209,11 @@ data:
                 "uid": "praxis-sqlite"
               },
               "queryType": "table",
-              "rawQueryText": "WITH RECURSIVE\nanchor(d) AS (\n  SELECT CASE WHEN EXISTS (SELECT 1 FROM days WHERE date = '${__to:date:YYYY-MM-DD}')\n    THEN '${__to:date:YYYY-MM-DD}' ELSE date('${__to:date:YYYY-MM-DD}', '-1 day') END\n),\nwalk(habit_id, d, n) AS (\n  SELECT h.id, a.d, 0\n  FROM habits h, anchor a\n  WHERE h.active_from <= a.d AND (h.active_until IS NULL OR h.active_until >= a.d)\n  UNION ALL\n  SELECT w.habit_id, date(w.d, '-1 day'), w.n + 1\n  FROM walk w\n  JOIN habit_values v ON v.habit_id = w.habit_id AND v.day_date = w.d AND v.done = 1\n)\nSELECT h.name AS \"Habitude\", MAX(w.n) AS \"Série (jours)\"\nFROM walk w\nJOIN habits h ON h.id = w.habit_id\nGROUP BY h.id\nORDER BY 2 DESC, h.position",
-              "queryText": "WITH RECURSIVE\nanchor(d) AS (\n  SELECT CASE WHEN EXISTS (SELECT 1 FROM days WHERE date = '${__to:date:YYYY-MM-DD}')\n    THEN '${__to:date:YYYY-MM-DD}' ELSE date('${__to:date:YYYY-MM-DD}', '-1 day') END\n),\nwalk(habit_id, d, n) AS (\n  SELECT h.id, a.d, 0\n  FROM habits h, anchor a\n  WHERE h.active_from <= a.d AND (h.active_until IS NULL OR h.active_until >= a.d)\n  UNION ALL\n  SELECT w.habit_id, date(w.d, '-1 day'), w.n + 1\n  FROM walk w\n  JOIN habit_values v ON v.habit_id = w.habit_id AND v.day_date = w.d AND v.done = 1\n)\nSELECT h.name AS \"Habitude\", MAX(w.n) AS \"Série (jours)\"\nFROM walk w\nJOIN habits h ON h.id = w.habit_id\nGROUP BY h.id\nORDER BY 2 DESC, h.position",
+              "rawQueryText": "WITH RECURSIVE\nanchor(d) AS (\n  SELECT CASE WHEN EXISTS (SELECT 1 FROM days WHERE date = date('now', 'localtime'))\n    THEN date('now', 'localtime') ELSE date('now', 'localtime', '-1 day') END\n),\nwalk(habit_id, d, n) AS (\n  SELECT h.id, a.d, 0\n  FROM habits h, anchor a\n  WHERE h.active_from <= a.d AND (h.active_until IS NULL OR h.active_until >= a.d)\n  UNION ALL\n  SELECT w.habit_id, date(w.d, '-1 day'), w.n + 1\n  FROM walk w\n  JOIN habit_values v ON v.habit_id = w.habit_id AND v.day_date = w.d AND v.done = 1\n)\nSELECT h.name AS \"Habitude\", MAX(w.n) AS \"Série (jours)\"\nFROM walk w\nJOIN habits h ON h.id = w.habit_id\nGROUP BY h.id\nORDER BY 2 DESC, h.position",
+              "queryText": "WITH RECURSIVE\nanchor(d) AS (\n  SELECT CASE WHEN EXISTS (SELECT 1 FROM days WHERE date = date('now', 'localtime'))\n    THEN date('now', 'localtime') ELSE date('now', 'localtime', '-1 day') END\n),\nwalk(habit_id, d, n) AS (\n  SELECT h.id, a.d, 0\n  FROM habits h, anchor a\n  WHERE h.active_from <= a.d AND (h.active_until IS NULL OR h.active_until >= a.d)\n  UNION ALL\n  SELECT w.habit_id, date(w.d, '-1 day'), w.n + 1\n  FROM walk w\n  JOIN habit_values v ON v.habit_id = w.habit_id AND v.day_date = w.d AND v.done = 1\n)\nSELECT h.name AS \"Habitude\", MAX(w.n) AS \"Série (jours)\"\nFROM walk w\nJOIN habits h ON h.id = w.habit_id\nGROUP BY h.id\nORDER BY 2 DESC, h.position",
               "timeColumns": []
             }
           ],
-          "timeFrom": "1d",
-          "hideTimeOverride": true,
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -271,7 +280,7 @@ data:
           "id": 3,
           "type": "table",
           "title": "Habitudes par jour",
-          "description": "✓ fait, ✗ pas fait. Case vide: jour non enregistré, ou habitude pas encore créée ou archivée ce jour-là.",
+          "description": "✓ fait, ✗ pas fait. Case vide: jour non enregistré, jour futur du mois en cours, ou habitude pas encore créée ou archivée ce jour-là. Les colonnes sont les jours (01–31) du mois sélectionné.",
           "gridPos": {
             "x": 6,
             "y": 9,
@@ -290,8 +299,8 @@ data:
                 "uid": "praxis-sqlite"
               },
               "queryType": "table",
-              "rawQueryText": "WITH RECURSIVE cal(d) AS (\n  SELECT '${__from:date:YYYY-MM-DD}'\n  UNION ALL\n  SELECT date(d, '+1 day') FROM cal WHERE d < '${__to:date:YYYY-MM-DD}'\n)\nSELECT h.name AS habitude, strftime('%m-%d', c.d) AS jour, v.done AS fait\nFROM habits h\nCROSS JOIN cal c\nLEFT JOIN habit_values v ON v.habit_id = h.id AND v.day_date = c.d\nWHERE h.active_from <= '${__to:date:YYYY-MM-DD}'\n  AND (h.active_until IS NULL OR h.active_until >= '${__from:date:YYYY-MM-DD}')\nORDER BY h.position, c.d",
-              "queryText": "WITH RECURSIVE cal(d) AS (\n  SELECT '${__from:date:YYYY-MM-DD}'\n  UNION ALL\n  SELECT date(d, '+1 day') FROM cal WHERE d < '${__to:date:YYYY-MM-DD}'\n)\nSELECT h.name AS habitude, strftime('%m-%d', c.d) AS jour, v.done AS fait\nFROM habits h\nCROSS JOIN cal c\nLEFT JOIN habit_values v ON v.habit_id = h.id AND v.day_date = c.d\nWHERE h.active_from <= '${__to:date:YYYY-MM-DD}'\n  AND (h.active_until IS NULL OR h.active_until >= '${__from:date:YYYY-MM-DD}')\nORDER BY h.position, c.d",
+              "rawQueryText": "WITH RECURSIVE cal(d) AS (\n  SELECT date('${annee}-${mois}-01')\n  UNION ALL\n  SELECT date(d, '+1 day') FROM cal\n  WHERE d < MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime'))\n)\nSELECT h.name AS habitude, strftime('%d', c.d) AS jour, v.done AS fait\nFROM habits h\nCROSS JOIN cal c\nLEFT JOIN habit_values v ON v.habit_id = h.id AND v.day_date = c.d\nWHERE h.active_from <= MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime'))\n  AND (h.active_until IS NULL OR h.active_until >= date('${annee}-${mois}-01'))\nORDER BY h.position, c.d",
+              "queryText": "WITH RECURSIVE cal(d) AS (\n  SELECT date('${annee}-${mois}-01')\n  UNION ALL\n  SELECT date(d, '+1 day') FROM cal\n  WHERE d < MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime'))\n)\nSELECT h.name AS habitude, strftime('%d', c.d) AS jour, v.done AS fait\nFROM habits h\nCROSS JOIN cal c\nLEFT JOIN habit_values v ON v.habit_id = h.id AND v.day_date = c.d\nWHERE h.active_from <= MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime'))\n  AND (h.active_until IS NULL OR h.active_until >= date('${annee}-${mois}-01'))\nORDER BY h.position, c.d",
               "timeColumns": []
             }
           ],
@@ -402,7 +411,7 @@ data:
           "id": 4,
           "type": "stat",
           "title": "Moyenne — ${measurement:text}${unit_suffix}",
-          "description": "Moyenne des jours enregistrés dans la plage sélectionnée. Les jours sans valeur sont exclus.",
+          "description": "Moyenne des jours enregistrés dans le mois sélectionné. Les jours sans valeur sont exclus.",
           "gridPos": {
             "x": 0,
             "y": 24,
@@ -421,8 +430,8 @@ data:
                 "uid": "praxis-sqlite"
               },
               "queryType": "table",
-              "rawQueryText": "SELECT ROUND(AVG(v.value), 2) AS \"Moyenne\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN '${__from:date:YYYY-MM-DD}' AND '${__to:date:YYYY-MM-DD}'",
-              "queryText": "SELECT ROUND(AVG(v.value), 2) AS \"Moyenne\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN '${__from:date:YYYY-MM-DD}' AND '${__to:date:YYYY-MM-DD}'",
+              "rawQueryText": "SELECT ROUND(AVG(v.value), 2) AS \"Moyenne\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date('${annee}-${mois}-01') AND MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime'))",
+              "queryText": "SELECT ROUND(AVG(v.value), 2) AS \"Moyenne\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date('${annee}-${mois}-01') AND MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime'))",
               "timeColumns": []
             }
           ],
@@ -458,7 +467,7 @@ data:
           "id": 5,
           "type": "stat",
           "title": "Jours dans l’objectif — ${measurement:text}",
-          "description": "Part des jours enregistrés qui respectent l’objectif de la mesure. Vide si la mesure n’a pas d’objectif.",
+          "description": "Part des jours enregistrés du mois sélectionné qui respectent l’objectif de la mesure. Vide si la mesure n’a pas d’objectif.",
           "gridPos": {
             "x": 8,
             "y": 24,
@@ -477,8 +486,8 @@ data:
                 "uid": "praxis-sqlite"
               },
               "queryType": "table",
-              "rawQueryText": "SELECT ROUND(100.0 * SUM(CASE WHEN (m.target_min IS NULL OR v.value >= m.target_min) AND (m.target_max IS NULL OR v.value <= m.target_max) THEN 1 ELSE 0 END) / COUNT(*), 0) AS \"Dans l’objectif\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN '${__from:date:YYYY-MM-DD}' AND '${__to:date:YYYY-MM-DD}' AND (m.target_min IS NOT NULL OR m.target_max IS NOT NULL)",
-              "queryText": "SELECT ROUND(100.0 * SUM(CASE WHEN (m.target_min IS NULL OR v.value >= m.target_min) AND (m.target_max IS NULL OR v.value <= m.target_max) THEN 1 ELSE 0 END) / COUNT(*), 0) AS \"Dans l’objectif\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN '${__from:date:YYYY-MM-DD}' AND '${__to:date:YYYY-MM-DD}' AND (m.target_min IS NOT NULL OR m.target_max IS NOT NULL)",
+              "rawQueryText": "SELECT ROUND(100.0 * SUM(CASE WHEN (m.target_min IS NULL OR v.value >= m.target_min) AND (m.target_max IS NULL OR v.value <= m.target_max) THEN 1 ELSE 0 END) / COUNT(*), 0) AS \"Dans l’objectif\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date('${annee}-${mois}-01') AND MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime')) AND (m.target_min IS NOT NULL OR m.target_max IS NOT NULL)",
+              "queryText": "SELECT ROUND(100.0 * SUM(CASE WHEN (m.target_min IS NULL OR v.value >= m.target_min) AND (m.target_max IS NULL OR v.value <= m.target_max) THEN 1 ELSE 0 END) / COUNT(*), 0) AS \"Dans l’objectif\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date('${annee}-${mois}-01') AND MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime')) AND (m.target_min IS NOT NULL OR m.target_max IS NOT NULL)",
               "timeColumns": []
             }
           ],
@@ -529,7 +538,7 @@ data:
           "id": 6,
           "type": "stat",
           "title": "Jours enregistrés — ${measurement:text}",
-          "description": "Nombre de jours avec une valeur dans la plage sélectionnée.",
+          "description": "Nombre de jours avec une valeur dans le mois sélectionné.",
           "gridPos": {
             "x": 16,
             "y": 24,
@@ -548,8 +557,8 @@ data:
                 "uid": "praxis-sqlite"
               },
               "queryType": "table",
-              "rawQueryText": "SELECT COUNT(*) AS \"Jours\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN '${__from:date:YYYY-MM-DD}' AND '${__to:date:YYYY-MM-DD}'",
-              "queryText": "SELECT COUNT(*) AS \"Jours\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN '${__from:date:YYYY-MM-DD}' AND '${__to:date:YYYY-MM-DD}'",
+              "rawQueryText": "SELECT COUNT(*) AS \"Jours\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date('${annee}-${mois}-01') AND MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime'))",
+              "queryText": "SELECT COUNT(*) AS \"Jours\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date('${annee}-${mois}-01') AND MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime'))",
               "timeColumns": []
             }
           ],
@@ -584,7 +593,7 @@ data:
           "id": 7,
           "type": "timeseries",
           "title": "${measurement:text}${unit_suffix}",
-          "description": "Valeur par jour. Les lignes pointillées sont les bornes d’objectif définies dans Praxis.",
+          "description": "Valeur par jour pour le mois sélectionné. L'axe des X est le jour du mois (01 à 31). Les lignes pointillées sont les bornes d’objectif définies dans Praxis.",
           "gridPos": {
             "x": 0,
             "y": 29,
@@ -603,8 +612,8 @@ data:
                 "uid": "praxis-sqlite"
               },
               "queryType": "table",
-              "rawQueryText": "SELECT v.day_date || 'T12:00:00Z' AS time, v.value AS \"Valeur\", m.target_min AS \"Objectif min\", m.target_max AS \"Objectif max\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN '${__from:date:YYYY-MM-DD}' AND '${__to:date:YYYY-MM-DD}' ORDER BY v.day_date",
-              "queryText": "SELECT v.day_date || 'T12:00:00Z' AS time, v.value AS \"Valeur\", m.target_min AS \"Objectif min\", m.target_max AS \"Objectif max\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN '${__from:date:YYYY-MM-DD}' AND '${__to:date:YYYY-MM-DD}' ORDER BY v.day_date",
+              "rawQueryText": "SELECT ('2000-01-' || substr(v.day_date, 9, 2) || 'T12:00:00Z') AS time, v.value AS \"Valeur\", m.target_min AS \"Objectif min\", m.target_max AS \"Objectif max\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date('${annee}-${mois}-01') AND MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime')) ORDER BY v.day_date",
+              "queryText": "SELECT ('2000-01-' || substr(v.day_date, 9, 2) || 'T12:00:00Z') AS time, v.value AS \"Valeur\", m.target_min AS \"Objectif min\", m.target_max AS \"Objectif max\" FROM measurement_values v JOIN measurements m ON m.id = v.measurement_id WHERE m.key = '${measurement}' AND v.day_date BETWEEN date('${annee}-${mois}-01') AND MIN(date('${annee}-${mois}-01', '+1 month', '-1 day'), date('now', 'localtime')) ORDER BY v.day_date",
               "timeColumns": [
                 "time"
               ]
@@ -629,6 +638,18 @@ data:
               }
             },
             "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "time:%d"
+                  }
+                ]
+              },
               {
                 "matcher": {
                   "id": "byRegexp",
@@ -694,6 +715,40 @@ data:
       "templating": {
         "list": [
           {
+            "name": "annee",
+            "label": "Année",
+            "type": "query",
+            "datasource": {
+              "type": "frser-sqlite-datasource",
+              "uid": "praxis-sqlite"
+            },
+            "query": "SELECT * FROM (SELECT '— Année actuelle —' AS __text, strftime('%Y', 'now', 'localtime') AS __value, 0 AS ord UNION ALL SELECT DISTINCT strftime('%Y', date) AS __text, strftime('%Y', date) AS __value, 1 AS ord FROM days) ORDER BY ord, __value DESC",
+            "definition": "Années Praxis",
+            "refresh": 1,
+            "multi": false,
+            "includeAll": false,
+            "sort": 0,
+            "current": {},
+            "options": []
+          },
+          {
+            "name": "mois",
+            "label": "Mois",
+            "type": "query",
+            "datasource": {
+              "type": "frser-sqlite-datasource",
+              "uid": "praxis-sqlite"
+            },
+            "query": "SELECT * FROM (SELECT '— Mois actuel —' AS __text, strftime('%m', 'now', 'localtime') AS __value, 0 AS ord UNION ALL SELECT 'janvier', '01', 1 UNION ALL SELECT 'février', '02', 2 UNION ALL SELECT 'mars', '03', 3 UNION ALL SELECT 'avril', '04', 4 UNION ALL SELECT 'mai', '05', 5 UNION ALL SELECT 'juin', '06', 6 UNION ALL SELECT 'juillet', '07', 7 UNION ALL SELECT 'août', '08', 8 UNION ALL SELECT 'septembre', '09', 9 UNION ALL SELECT 'octobre', '10', 10 UNION ALL SELECT 'novembre', '11', 11 UNION ALL SELECT 'décembre', '12', 12) ORDER BY ord",
+            "definition": "Mois",
+            "refresh": 1,
+            "multi": false,
+            "includeAll": false,
+            "sort": 0,
+            "current": {},
+            "options": []
+          },
+          {
             "name": "measurement",
             "label": "Mesure",
             "type": "query",
@@ -728,12 +783,14 @@ data:
         ]
       },
       "time": {
-        "from": "now-30d",
-        "to": "now"
+        "from": "2000-01-01T00:00:00Z",
+        "to": "2000-02-01T00:00:00Z"
       },
-      "timepicker": {},
+      "timepicker": {
+        "hidden": true
+      },
       "timezone": "America/Toronto",
       "title": "Praxis — Habitudes",
       "uid": "praxis-habits",
-      "version": 3
+      "version": 4
     }
