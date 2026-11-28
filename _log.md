@@ -32,6 +32,31 @@ ouvre toujours sur le mois en cours sans toucher au sélecteur de temps.
   et les sept panneaux pour 2026-11 (mois en cours, données) et 2026-10 (mois
   passé sans données).
 
+**2026-11-28 | 14:15**
+
+Corrigé le filtre mensuel qui restait vide quand Grafana réutilisait un état
+d'URL avec `var-annee=` / `var-mois=` et `from`/`to` figés sur novembre.
+
+- Les panneaux chronologiques (habitudes et mesure) passent du type
+  `timeseries` au type `trend` avec `xField: jour` (entier 1–31). L'axe X est
+  piloté par les données; la plage du tableau est ignorée, même si l'URL
+  l'impose. Le truc janvier 2000 est retiré.
+- Toutes les requêtes mensualisées enveloppent les variables dans
+  `COALESCE(NULLIF('${annee}',''), strftime('%Y','now','localtime'))` et
+  pareil pour `mois`, donc `var-annee=` tombe sur l'année en cours au
+  niveau SQL au lieu de produire `date('-01')` → NULL.
+- Les deux variables renvoient maintenant deux colonnes (`__text`,
+  `__value`) sans colonne de tri parasite, avec une entrée synthétique
+  `— Année actuelle —` / `— Mois actuel —` dont la valeur est `''`. Le
+  champ `current` déclare cette ligne par défaut pour que l'URL
+  partagée reste cohérente.
+- Plage par défaut remise à `now-30d`→`now` (non utilisée), `timepicker`
+  toujours masqué.
+- Validé : `kubectl kustomize`, parse JSON, `git diff --check`, et 33
+  exécutions live via `/api/ds/query` couvrant les variables et les sept
+  panneaux pour URL vide (annee/mois=''), mois en cours (2026-11) et mois
+  passé (2026-10).
+
 ## 2026-11-27 - Monitoring : sommeil au panneau Habitudes
 
 **2026-11-27 | 12:00**
