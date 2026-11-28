@@ -32,6 +32,22 @@ ouvre toujours sur le mois en cours sans toucher au sélecteur de temps.
   et les sept panneaux pour 2026-11 (mois en cours, données) et 2026-10 (mois
   passé sans données).
 
+**2026-11-28 | 15:30**
+
+Affiné le filtre mensuel après retour de Philippe.
+
+- Axe des X des deux panneaux `trend` figé à 1–31 (`min`/`max` sur le
+  champ `jour`). Avant, l'axe allait jusqu'à 100 après auto-échelle.
+- Retiré les lignes sentinelles `— Année actuelle —` et `— Mois actuel
+  —`. Les requêtes de variables renvoient désormais directement les
+  valeurs réelles, avec l'année en cours en premier (`UNION ... ORDER BY
+  DESC`) et le mois en cours en tête du mois nominal (`ORDER BY CASE WHEN
+  __value = strftime('%m','now','localtime') THEN 0 ELSE 1 END, __value`).
+- Les `COALESCE(NULLIF(...))` dans les SQL mensualisées restent comme
+  filet de sécurité pour un état d'URL périmé avec `var-annee=`.
+- Validé via `/api/ds/query` : `annee` renvoie `[('2026','2026')]`, `mois`
+  renvoie novembre en premier puis janvier…décembre sans novembre.
+
 **2026-11-28 | 14:15**
 
 Corrigé le filtre mensuel qui restait vide quand Grafana réutilisait un état

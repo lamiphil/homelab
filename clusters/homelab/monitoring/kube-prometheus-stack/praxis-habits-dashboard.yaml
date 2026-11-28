@@ -86,6 +86,14 @@ data:
                   {
                     "id": "decimals",
                     "value": 0
+                  },
+                  {
+                    "id": "min",
+                    "value": 1
+                  },
+                  {
+                    "id": "max",
+                    "value": 31
                   }
                 ]
               },
@@ -658,6 +666,14 @@ data:
                   {
                     "id": "decimals",
                     "value": 0
+                  },
+                  {
+                    "id": "min",
+                    "value": 1
+                  },
+                  {
+                    "id": "max",
+                    "value": 31
                   }
                 ]
               },
@@ -730,17 +746,13 @@ data:
               "type": "frser-sqlite-datasource",
               "uid": "praxis-sqlite"
             },
-            "query": "SELECT __text, __value FROM (SELECT 0 AS o, '— Année actuelle —' AS __text, '' AS __value UNION ALL SELECT 1, strftime('%Y', date), strftime('%Y', date) FROM days GROUP BY 2) ORDER BY o, __value DESC",
+            "query": "SELECT strftime('%Y', date) AS __text, strftime('%Y', date) AS __value FROM days UNION SELECT strftime('%Y','now','localtime'), strftime('%Y','now','localtime') ORDER BY __value DESC",
             "definition": "Années Praxis",
             "refresh": 1,
             "multi": false,
             "includeAll": false,
             "sort": 0,
-            "current": {
-              "selected": false,
-              "text": "— Année actuelle —",
-              "value": ""
-            },
+            "current": {},
             "options": []
           },
           {
@@ -751,17 +763,13 @@ data:
               "type": "frser-sqlite-datasource",
               "uid": "praxis-sqlite"
             },
-            "query": "SELECT __text, __value FROM (SELECT 0 AS o, '— Mois actuel —' AS __text, '' AS __value UNION ALL SELECT 1, 'janvier','01' UNION ALL SELECT 2,'février','02' UNION ALL SELECT 3,'mars','03' UNION ALL SELECT 4,'avril','04' UNION ALL SELECT 5,'mai','05' UNION ALL SELECT 6,'juin','06' UNION ALL SELECT 7,'juillet','07' UNION ALL SELECT 8,'août','08' UNION ALL SELECT 9,'septembre','09' UNION ALL SELECT 10,'octobre','10' UNION ALL SELECT 11,'novembre','11' UNION ALL SELECT 12,'décembre','12') ORDER BY o",
+            "query": "SELECT __text, __value FROM (SELECT '01' AS __value, 'janvier' AS __text UNION ALL SELECT '02','février' UNION ALL SELECT '03','mars' UNION ALL SELECT '04','avril' UNION ALL SELECT '05','mai' UNION ALL SELECT '06','juin' UNION ALL SELECT '07','juillet' UNION ALL SELECT '08','août' UNION ALL SELECT '09','septembre' UNION ALL SELECT '10','octobre' UNION ALL SELECT '11','novembre' UNION ALL SELECT '12','décembre') ORDER BY CASE WHEN __value = strftime('%m','now','localtime') THEN 0 ELSE 1 END, __value",
             "definition": "Mois",
             "refresh": 1,
             "multi": false,
             "includeAll": false,
             "sort": 0,
-            "current": {
-              "selected": false,
-              "text": "— Mois actuel —",
-              "value": ""
-            },
+            "current": {},
             "options": []
           },
           {
@@ -808,5 +816,5 @@ data:
       "timezone": "America/Toronto",
       "title": "Praxis — Habitudes",
       "uid": "praxis-habits",
-      "version": 5
+      "version": 6
     }
