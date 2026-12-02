@@ -5,6 +5,13 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-12-02 - Praxis - v0.7.2 : message d'erreur plus explicite sur /scales
+
+**2026-12-02 | 11:30**
+
+- Image `ghcr.io/lamiphil/praxis:0.7.2` publiée (tag `v0.7.2`), déploiement bumpé.
+- Corrige un cas d'erreur confuse quand la forme `Nouvelle échelle` était soumise sans `Valeurs` ni les champs de la plage: le message est maintenant explicite au lieu du laconique `minimum invalide`. Pas de changement de données.
+
 ## 2026-12-02 - Praxis - v0.7.1 : échelles gérées par Praxis visibles
 
 **2026-12-02 | 11:00**
