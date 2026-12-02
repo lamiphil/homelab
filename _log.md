@@ -5,6 +5,13 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-12-02 - Praxis - v0.7.1 : échelles gérées par Praxis visibles
+
+**2026-12-02 | 11:00**
+
+- Image `ghcr.io/lamiphil/praxis:0.7.1` publiée (tag `v0.7.1`), déploiement bumpé.
+- La page `Échelles` affiche désormais la `Note de la journée` en lecture seule dans une section `Gérées par Praxis`. Aucun changement côté données ni côté Grafana.
+
 ## 2026-12-02 - Praxis - v0.7.0 : Mesures / Échelles séparées
 
 **2026-12-02 | 10:25**
