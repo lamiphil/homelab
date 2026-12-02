@@ -117,6 +117,7 @@ Praxis SQLite (read-only) -----------> Grafana
 ## Praxis tracking
 
 - Praxis `v0.3.0` stores daily measurements generically in the `measurements` (definitions) and `measurement_values` (one row per date and measurement) tables. Definitions are managed on the in-app `Mesures` page: name, unit, precision, bounds, optional targets, order, and archival. The `key` column is a stable slug used by CSV and Grafana.
+- Praxis `v0.6.0` adds a measurement `kind` (`numeric` or `scale`). A scale measurement stores one value from a fixed ordered list (e.g. Fibonacci `1, 2, 3, 5, 8, 13`). The day rating is now backed by the system scale measurement `note-journee`, hidden from the user UI. `SaveDay` mirrors `days.rating` ↔ `measurement_values[note-journee]` both ways, so Grafana queries read ratings through the generic measurement path and a rollback to `0.5.x` keeps reading `days.rating`.
 - `Sommeil` (`sommeil`, 0–24 h by 0.25, target 7–9) and `Cafés` (`cafes`, 0–20, target 3 or less) were migrated from the legacy `days.sleep_minutes` and `days.coffee_count` columns, which remain as a mirror for rollback. Blank means unknown and differs from zero.
 - Measurements are not habits. They do not affect habit completion, streaks, or calendar rules.
 - `Tendances` opens on 30 days (switchable 7 / 30 / 90) and shows the day rating (1–13) as a dedicated chart alongside every active measurement; a toggle includes archived measurements with their archive date. Unrecorded days stay gaps and never count toward averages.
