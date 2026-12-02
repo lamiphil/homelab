@@ -5,6 +5,27 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-12-02 - Praxis - v0.6.0 : mesures d'échelle
+
+**2026-12-02 | 09:20**
+
+Déploiement de Praxis v0.6.0 avec le nouveau type `scale` pour les mesures (Fibonacci 1-13, 1-5, 1-10, liste libre) et la note de la journée migrée en mesure d'échelle système `note-journee`.
+
+- Image `ghcr.io/lamiphil/praxis:0.6.0` publiée via CI (tag `v0.6.0`).
+- Déploiement bumpé de `0.5.0` à `0.6.0`.
+- Sauvegarde R2 pré-déploiement via `kubectl -n praxis create job praxis-backup-v0.6.0-pre --from=cronjob/praxis-backup`, Complete en 5 s.
+- Migration additive: colonnes `kind` et `scale_values` ajoutées à `measurements`, ligne système `note-journee` semée, `legacyBackfill` rapatrie l'historique de `days.rating`. Rollback break-glass: `0.5.0` (lit encore `days.rating`).
+
+## 2026-12-02 - Monitoring : note de la journée lue depuis `measurement_values`
+
+**2026-12-02 | 09:05**
+
+Le panneau `Habitudes faites et note de la journée` lit la note depuis la mesure d'échelle `note-journee` (nouvelle dans Praxis v0.6.0), avec repli sur `days.rating` pendant la montée en version.
+
+- La colonne `Note de la journée` devient `COALESCE((SELECT mv.value FROM measurement_values mv JOIN measurements m ON m.id = mv.measurement_id WHERE m.key = 'note-journee' AND mv.day_date = d.date), d.rating)`. Le `COALESCE` rend l'ordre de déploiement indifférent: tant que Praxis v0.5.x tourne, la valeur vient de `days.rating`; dès que v0.6.0 est déployé, `legacyBackfill` rapatrie l'historique et la sous-requête prend le relais. La colonne `days.rating` reste miroir de rollback.
+- `queryText` et `rawQueryText` restent identiques (exigence du plugin frser).
+- Vérifications: `kubectl kustomize clusters/homelab`, le JSON du dashboard parse, les 5 panneaux ont `queryText == rawQueryText`, et une exécution live via `/api/ds/query` renvoie bien les notes de novembre sur la base de production (valeurs 5, 8, 13, …).
+
 ## 2026-11-28 - Monitoring : filtre mensuel sur Praxis — Habitudes
 
 **2026-11-28 | 10:00**
