@@ -5,6 +5,18 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-12-02 - Praxis - v0.7.0 : Mesures / Échelles séparées
+
+**2026-12-02 | 10:25**
+
+Déploiement de Praxis v0.7.0 qui sépare la page `Mesures` en deux : `Mesures` (valeurs continues) et `Échelles` (valeurs d'une liste fixe). Aucune migration de données: même table `measurements`, filtrée par `kind` dans chaque page.
+
+- Image `ghcr.io/lamiphil/praxis:0.7.0` publiée via CI (tag `v0.7.0`).
+- Déploiement bumpé de `0.6.0` à `0.7.0`.
+- Pas de changement de schéma; pas de sauvegarde R2 pré-déploiement (aucune donnée réécrite).
+- Menu `Réglages` liste maintenant `Mesures`, `Échelles` et `Habitudes`; `/scales` est la nouvelle URL des échelles.
+- Rollback break-glass: `0.6.0` (même schéma, la séparation était seulement côté UI).
+
 ## 2026-12-02 - Praxis - v0.6.0 : mesures d'échelle
 
 **2026-12-02 | 09:20**
