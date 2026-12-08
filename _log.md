@@ -5,6 +5,24 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-12-08 - Praxis - v0.8.0 : habitudes dérivées d'une mesure
+
+**2026-12-08 | 11:30**
+
+Déploiement de Praxis v0.8.0 qui permet de lier une habitude à une mesure numérique avec un opérateur (`<`, `≤`, `>`, `≥`, `=`) et un seuil. Une habitude liée disparaît de la Journée et sa colonne `done` est calculée côté serveur au moment de `SaveDay`.
+
+- Image `ghcr.io/lamiphil/praxis:0.8.0` publiée via CI (tag `v0.8.0`). Build amd64 + arm64 OK.
+- Déploiement bumpé de `0.7.2` à `0.8.0`. Flux applique la réconciliation sans intervention.
+- Nouvelles colonnes additives : `habits.derived_measurement_id|op|threshold`, `measurements.default_value`. Toutes NULL sur les lignes existantes, donc comportement inchangé jusqu'à ce que je lie quelque chose.
+- Valeur par défaut d'une mesure numérique : rendue comme `placeholder` de l'input sur Journée, et enregistrée dans `measurement_values` si le champ est laissé vide à l'enregistrement. Prérequis pour qu'une mesure soit liable à une habitude (une habitude liée doit toujours voir une valeur déterminée).
+- Case à cocher postée pour une habitude liée : ignorée côté serveur (défense en profondeur ; le template ne la rend plus de toute façon).
+- Grafana `Praxis — Habitudes` inchangé : le `habit_values.done` calculé alimente la grille, les séries, et le pourcentage habituel.
+- Rollback break-glass : épingler `0.7.2`. Les colonnes dérivées sont ignorées ; les habitudes redeviennent des cases à cocher et les valeurs par défaut ne sont plus appliquées (champ vide → valeur supprimée).
+- Étapes manuelles suivantes de Philippe (post-rollout) :
+  1. Réglages → Mesures : mettre `Valeur par défaut = 0` sur `Alcool` (id 4) et `Cigarettes` (id 5).
+  2. Réglages → Habitudes : ouvrir « Lier à une mesure » sur `Sans alcool` → Alcool, op `≤`, seuil `0`. Idem `Sans fumer` → Cigarettes, `≤ 0`.
+  3. Quand c'est fait, demander un dry-run de recalcul historique des `habit_values` sur `Sans alcool` depuis 2026-11-26 et `Sans fumer` depuis 2026-12-02. R2 backup avant application.
+
 ## 2026-12-02 - Praxis - v0.7.2 : message d'erreur plus explicite sur /scales
 
 **2026-12-02 | 11:30**
