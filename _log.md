@@ -5,6 +5,17 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-12-08 - Praxis - v0.8.1 : correctif UX sur le lien habitude/mesure
+
+**2026-12-08 | 11:55**
+
+Correctif rapide après v0.8.0 : choisir uniquement la Mesure dans « Lier à une mesure » retournait « le lien à une mesure demande la mesure, l'opérateur et le seuil », parce que l'opérateur par défaut était l'option vide `—` et le seuil un champ vide → état partiel rejeté par `SaveHabit`.
+
+- Image `ghcr.io/lamiphil/praxis:0.8.1` publiée (tag `v0.8.1`), déploiement bumpé.
+- Template `habits.html` : l'opérateur par défaut est `≤` et le Seuil est pré-rempli à `0` pour une habitude non liée. Désormais, un simple choix de Mesure suffit à enregistrer un lien valide. Délier reste possible via « Non liée » (`saveHabit` vide op et seuil quand l'id de mesure est vide).
+- Pas de changement de schéma, pas de migration de données.
+- Rollback : épingler `0.8.0` (mais le problème UX revient).
+
 ## 2026-12-08 - Praxis - v0.8.0 : habitudes dérivées d'une mesure
 
 **2026-12-08 | 11:30**
