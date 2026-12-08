@@ -5,6 +5,20 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-12-08 - Praxis - v0.8.2 : habitudes liées à une échelle
+
+**2026-12-08 | 12:10**
+
+Ouverture du lien habitude→mesure aux mesures d'échelle (Fibonacci 1-13, etc.) pour couvrir le cas « Travail réussi si Productivité ≥ 8 ».
+
+- Image `ghcr.io/lamiphil/praxis:0.8.2` publiée (tag `v0.8.2`), déploiement bumpé.
+- `validateHabitDerivation` : accepte maintenant les mesures d'échelle en plus des numériques (système et archivées toujours exclues).
+- `linkCandidates` : nouvelle méthode `LinkableMeasurements` qui liste toutes les mesures non système, filtrées par la page sur « non archivé » + « valeur par défaut présente ». Les échelles apparaissent sans unité.
+- Formulaire `Échelles` : nouveau champ `Valeur par défaut`. Elle doit faire partie de la liste (validé par `ValidValue` existant). Le comportement « blanc sur Journée → valeur par défaut enregistrée » vaut aussi pour les échelles.
+- Tests Go : scale sans défaut toujours refusée; scale avec défaut acceptée; `TestHabitLinkedToScale` couvre blank→default→ Travail pas fait, 13→8 Travail fait, 5<8 Travail pas fait.
+- Pas de changement de schéma; rollback : épingler `0.8.1` → les liens scale sont alors rejetés par la validation à la prochaine écriture, mais les colonnes persistent (NULL sur les non-liées, valeurs en place sur les liées).
+- Étape suivante côté Philippe : Réglages → Échelles, mettre `Valeur par défaut = 1` sur Productivité, puis Réglages → Habitudes, lier `Travail` → Productivité, `≥ 8`.
+
 ## 2026-12-08 - Praxis - v0.8.1 : correctif UX sur le lien habitude/mesure
 
 **2026-12-08 | 11:55**
