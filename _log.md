@@ -5,6 +5,19 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-12-10 - Praxis - v0.8.3 : pastille « Aujourd’hui » sur la Journée
+
+**2026-12-10 | 16:30**
+
+Raccourci visible pour revenir à aujourd’hui quand on consulte un jour passé, sans remonter avec les flèches.
+
+- Quatre variantes mockées localement (pastille sous la date, bouton rond dans l’en-tête, chip flottant, lien texte discret) et comparées sur captures iPhone 13 + desktop; j’ai gardé la pastille sous la date.
+- Markup: `<a class="today-pill" href="/day">` ajouté dans `.date-picker`, rendu uniquement quand `.Day.Date != .Today`. Aucune JS: lien pur, CSP-safe.
+- Style: pastille vert tendre (`--accent-soft` / `--accent-ink`), icône « flèche de retour » 14 px, `min-height: 32`, `z-index: 2` au-dessus de l’overlay de l’input date pour que le tap tombe bien sur le lien, focus-visible avec contour.
+- Playwright (iPhone 13) : pastille absente sur aujourd’hui, présente sur hier, texte `Aujourd’hui`, `href=/day`, clic ramène bien sur today et masque la pastille.
+- Image `ghcr.io/lamiphil/praxis:0.8.3` publiée (tag `v0.8.3`), déploiement bumpé.
+- Nettoyage à faire côté GitHub: supprimer la version de paquet GHCR `0.5.1` créée par erreur avant le retag (token `gh` sans scope `delete:packages`).
+
 ## 2026-12-08 - Praxis - v0.8.2 : habitudes liées à une échelle
 
 **2026-12-08 | 12:10**
