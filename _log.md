@@ -5,6 +5,19 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-12-11 - Praxis - v0.9.1 : suppression définitive des items archivés
+
+**2026-12-11 | 15:14**
+
+Bump de l’image Praxis à `ghcr.io/lamiphil/praxis:0.9.1`.
+
+- Nouveauté : une habitude, mesure ou échelle archivée peut être supprimée définitivement depuis sa feuille, avec ses valeurs. Panneau de confirmation en deux temps avec bouton rouge désactivé 2 s. Une mesure encore utilisée par une habitude dérivée est refusée côté serveur, avec le nom de l’habitude.
+- Sauvegarde R2 manuelle avant déploiement : job `praxis-backup-pre-v091` réussi. Retour à `0.9.0` = redéployer cette image (le schéma ne change pas : lecture arrière compatible).
+
+### Prochaine étape
+
+- Attendre la réconciliation Flux et vérifier le pod Praxis en `0.9.1`.
+
 ## 2026-12-11 - Praxis - v0.9.0 : nouvelle app React et note du jour comme échelle
 
 **2026-12-11 | 14:08**
@@ -12,6 +25,18 @@ tags: [homelab, log, kubernetes, k3s]
 - Image passée à `ghcr.io/lamiphil/praxis:0.9.0` : l’app React remplace les pages HTML aux mêmes URLs, et « Ta journée » devient une échelle ordinaire.
 - La migration copie `days.rating` dans `note-journee` puis supprime la colonne. La requête du panneau de tendance de `Praxis — Habitudes` ne lit plus `d.rating` (le `COALESCE` est retiré ; la valeur était déjà miroir depuis v0.6.0).
 - Sauvegarde R2 manuelle avant déploiement : job `praxis-backup-pre-090` réussi. Retour à `0.8.4` = restaurer cette sauvegarde.
+
+**2026-12-11 | 14:48**
+
+J'ai validé le déploiement de Praxis `0.9.0` après la réconciliation Flux.
+
+- Flux est `Ready` sur le commit du bump, et le pod Praxis tourne en `0.9.0`.
+- Validé en lecture seule sur la base live : la colonne `days.rating` est supprimée et les 40 valeurs `note-journee` sont présentes.
+- Validé par port-forward : `healthz` répond, `/day` sert la nouvelle app, et l'API retourne « Ta journée » comme échelle.
+
+### Prochaine étape
+
+- Vérifier le panneau de tendance de `Praxis — Habitudes` dans Grafana.
 
 ## 2026-12-10 - Praxis - v0.8.3 : pastille « Aujourd’hui » sur la Journée
 
