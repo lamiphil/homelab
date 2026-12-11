@@ -5,6 +5,14 @@ tags: [homelab, log, kubernetes, k3s]
 ---
 # Homelab - Journal de travail
 
+## 2026-12-11 - Praxis - v0.9.0 : nouvelle app React et note du jour comme échelle
+
+**2026-12-11 | 14:08**
+
+- Image passée à `ghcr.io/lamiphil/praxis:0.9.0` : l’app React remplace les pages HTML aux mêmes URLs, et « Ta journée » devient une échelle ordinaire.
+- La migration copie `days.rating` dans `note-journee` puis supprime la colonne. La requête du panneau de tendance de `Praxis — Habitudes` ne lit plus `d.rating` (le `COALESCE` est retiré ; la valeur était déjà miroir depuis v0.6.0).
+- Sauvegarde R2 manuelle avant déploiement : job `praxis-backup-pre-090` réussi. Retour à `0.8.4` = restaurer cette sauvegarde.
+
 ## 2026-12-10 - Praxis - v0.8.3 : pastille « Aujourd’hui » sur la Journée
 
 **2026-12-10 | 16:30**
